@@ -13,9 +13,114 @@ https://www.explicitselection.com/[www.explicitselection.com]
 == 3DSecure2 Merchant Browser Library
 :sectnums:
 
+3DSecure2 Merchant Browser Library will help you extracting the browser data elements, needed for the AReq message.
+
+Feel free to use this library in your software!
 
 toc::[]
 
+== Before you start with the 3DSecure2 Merchant Browser Library
 
+The EMVCO Specification describes the browser data elements in the table below.
 
+This library will support you retrieving part of this elements at the client side. Please see the table below for which elements are included.
 
+.AReq Browser Data Elements
+|===
+|Name | Format | Included in Library
+
+|browserJavaEnabled|```boolean```|Yes
+|browserJavascriptEnabled|```boolean```|Yes
+|browserLanguage|```string```|Yes
+|browserColorDepth|```string```|Yes
+|browserScreenHeight|```string```|Yes
+|browserScreenWidth|```string```|Yes
+|browserTZ|```string```|Yes
+|browserUserAgent|```string```|Yes
+|browserAcceptHeader|```string```|*No*
+|browserIP|```string```|*No*
+
+|===
+
+== Installing the Library
+In general, it’s easy to add the library to your front-end application.
+If you have an application where you have a more dynamic front-end like Angular 2+ or similar, you might need to do additional things to correctly load / reload the plugin.
+In the next sections we will describe how to interact with the library in general and how to deal with Angular 2+ in combination with the library.
+
+=== Example
+
+Together with the library we provide an example html file showing how to use the library, please see: https://github.com/explicitselection/3DSecure2-Merchant-Browser-Library/blob/master/example.html[example.html]
+
+=== General
+The library script needs to be loaded on all the pages where you want to use it.
+Normally the header is specified in one location. Please add the following lines to your header:
+
+[source,html,numbered]
+----
+<head>
+    <script src="/path/to/library/3dsbrowser.min.js"></script>
+</head>
+----
+
+==== Usage
+
+===== Directly
+[source,javascript,numbered]
+----
+EMV3DSBrowserLibrary.get(function (components) {
+    // components is array of {key: 'foo', value: 'component value'}
+    console.log(components);
+})
+----
+
+===== Using a promise
+
+[source,javascript,numbered]
+----
+EMV3DSBrowserLibrary.getPromise().then(function (components) {
+    // components is array of {key: 'foo', value: 'component value'}
+    console.log(components);
+})
+----
+
+=== Angular 2+
+When you are working with Angular 2+, the content of your webpage is more dynamic. There are, for example, events that might change the value of elements.
+As in general, you load the script in the head section of your page.
+
+[source,html,numbered]
+----
+<head>
+    <script src="/path/to/library/3dsbrowser.min.js"></script>
+</head>
+----
+
+. First, we declare an import to have a way into the library:
++
+[source,typescript,numbered]
+----
+declare var EMV3DSBrowserLibrary: any;
+----
+
+. Now we can use the library within a method
++
+[source,typescript,numbered]
+----
+public getBrowserComponents() : Observable<any> {
+    let listeningSource:Subject<any> = new Subject<any>();
+
+    var callBack = function (components) {
+        try{
+            var values = components.map(function (component) { return component.value })
+            listeningSource.next(components);
+        }catch (e) {
+            // console.log(e);
+        }
+    }.bind(this);
+
+    EMV3DSBrowserLibrary.get( callBack);
+
+    return listeningSource.asObservable();
+}
+----
+
+. You can use a subscribing method that sents this components to the back-end
