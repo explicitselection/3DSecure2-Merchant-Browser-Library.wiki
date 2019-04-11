@@ -117,10 +117,10 @@ public getBrowserComponents() : Observable<any> {
         }
     }.bind(this);
 
-    EMV3DSBrowserLibrary.get( callBack);
+    EMV3DSBrowserLibrary.get(callBack);
 
     return listeningSource.asObservable();
 }
 ----
 
-. You can use a subscribing method that sents this components to the back-end
+. You can use a subscribing method posts this components structure at the back-end
